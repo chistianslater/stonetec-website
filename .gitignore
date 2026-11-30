@@ -34,3 +34,6 @@ api/config.php
 *.sln
 *.sw?
 /lead-journal
+
+# Lokale Preisrahmen-Ablage bei Tests mit `php -S` (auf dem Server ausserhalb public_html)
+/preisrahmen
