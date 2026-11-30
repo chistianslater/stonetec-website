@@ -101,8 +101,13 @@ $boot = [
 
         <form class="pr-panel pr-freigabe" id="freigabe" novalidate>
           <h2>Für den Kunden freigeben</h2>
-          <label for="f-name">Anrede auf der Seite</label>
-          <input type="text" id="f-name" maxlength="80" placeholder="z. B. Linda und Max" required>
+          <label for="f-name">Name auf der Seite</label>
+          <input type="text" id="f-name" maxlength="80" placeholder="z. B. Linda oder Linda und Max" required>
+          <label for="f-anrede">Anrede</label>
+          <select id="f-anrede">
+            <option value="du" selected>eine Person (du, dein)</option>
+            <option value="ihr">Paar oder Familie (ihr, euer)</option>
+          </select>
           <label for="f-projekt">Projekt (kurz)</label>
           <input type="text" id="f-projekt" maxlength="160" placeholder="z. B. Badsanierung mit Gäste-WC">
           <div class="pr-two">
@@ -119,6 +124,21 @@ $boot = [
               <input type="number" id="f-tage" min="1" max="90" step="1" value="28">
             </div>
           </div>
+          <label for="f-bild">Bild oben auf der Seite</label>
+          <select id="f-bild">
+            <option value="" selected>automatisch nach Raumart</option>
+            <option value="bad-hell">Bad, hell mit Rundspiegel</option>
+            <option value="bad-wanne">Bad mit freistehender Wanne</option>
+            <option value="bad-holz">Bad mit Holz und Doppelwaschtisch</option>
+            <option value="bad-marmor">Bad, Großformat Marmoroptik</option>
+            <option value="gaeste-wc">Gäste-WC / kleines Bad</option>
+            <option value="kueche">Küche</option>
+            <option value="wohnen">Wohnraum, Großformat-Boden</option>
+            <option value="wohnen-hell">Wohnraum, hell</option>
+            <option value="terrasse">Terrasse</option>
+            <option value="pool">Terrasse mit Pool</option>
+          </select>
+          <img id="f-bild-vorschau" class="pr-bild-vorschau" alt="" width="320" height="213" hidden>
           <label for="f-ansprech">Ansprechpartner</label>
           <input type="text" id="f-ansprech" maxlength="80" value="Tim Dunkerbeck">
           <button type="submit" class="pr-primary">Preisrahmen freigeben</button>

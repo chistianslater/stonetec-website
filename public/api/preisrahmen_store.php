@@ -31,6 +31,18 @@ const PREISRAHMEN_ROOMS = [
 const PREISRAHMEN_FORMATS = ['standard' => 'Standard', 'gross' => 'Groß', 'xxl' => 'XXL'];
 const PREISRAHMEN_MATERIALS = ['standard' => 'Standard', 'gehoben' => 'Gehoben', 'naturstein' => 'Naturstein / Premium'];
 const PREISRAHMEN_EXTRAS = ['estrich' => 'Estrich und Trockenbau', 'gehrung' => 'Gehrungskanten', 'cnc' => 'CNC-Zuschnitte'];
+/** du = eine Person, ihr = Paar oder Familie. Alte Snapshots ohne Feld gelten als „du“. */
+const PREISRAHMEN_ANREDEN = ['du', 'ihr'];
+/** Erlaubte Hero-Bilder (Dateien unter /images/preisrahmen/<schlüssel>.webp, Zuordnung im Frontend). */
+const PREISRAHMEN_BILDER = [
+    'bad-hell', 'bad-wanne', 'bad-holz', 'bad-marmor', 'gaeste-wc',
+    'kueche', 'wohnen', 'wohnen-hell', 'terrasse', 'pool',
+];
+/** Standardbild je Raumart, wenn im Admin keins gewählt wurde. */
+const PREISRAHMEN_BILD_JE_RAUM = [
+    'bad' => 'bad-hell', 'gwc' => 'gaeste-wc', 'kueche' => 'kueche',
+    'boden' => 'wohnen', 'terrasse' => 'terrasse', 'treppe' => 'wohnen',
+];
 
 /**
  * Startwerte der Stellschrauben (Kalkulationshilfe v1, 30.11.2026). So gewählt,
@@ -240,6 +252,11 @@ function preisrahmen_build_snapshot(array $in, int $now): array
         $errors[] = 'empfehlung';
     }
 
+    $anrede = $in['anrede'] ?? 'du';
+    if (!in_array($anrede, PREISRAHMEN_ANREDEN, true)) {
+        $errors[] = 'anrede';
+    }
+
     $tage = $in['gueltig_tage'] ?? 28;
     if (!is_int($tage) || $tage < 1 || $tage > 90) {
         $errors[] = 'gueltig_tage';
@@ -260,6 +277,13 @@ function preisrahmen_build_snapshot(array $in, int $now): array
             }
             $raeume[] = ['typ' => $typ, 'm2' => round((float) $m2, 1)];
         }
+    }
+
+    $bild = $in['bild'] ?? '';
+    if ($bild === '' || $bild === null) {
+        $bild = preisrahmen_default_bild($raeume);
+    } elseif (!is_string($bild) || !in_array($bild, PREISRAHMEN_BILDER, true)) {
+        $errors[] = 'bild';
     }
 
     $flaeche = $in['flaeche_m2'] ?? null;
@@ -311,6 +335,8 @@ function preisrahmen_build_snapshot(array $in, int $now): array
         'projekt' => $projekt,
         'ansprechpartner' => $ansprechpartner,
         'empfehlung' => $empfehlung,
+        'anrede' => $anrede,
+        'bild' => $bild,
         'raeume' => $raeume,
         'flaeche_m2' => round((float) $flaeche, 1),
         'format' => $format,
@@ -318,6 +344,38 @@ function preisrahmen_build_snapshot(array $in, int $now): array
         'extras' => $extras,
         'pakete' => $pakete,
     ], []];
+}
+
+/** Bad hat Vorrang, sonst die erste Raumart; ohne Räume das helle Bad. */
+function preisrahmen_default_bild(array $raeume): string
+{
+    $typen = array_map(fn($r) => is_array($r) ? (string) ($r['typ'] ?? '') : '', $raeume);
+    foreach (['bad', 'gwc'] as $bevorzugt) {
+        if (in_array($bevorzugt, $typen, true)) {
+            return PREISRAHMEN_BILD_JE_RAUM[$bevorzugt];
+        }
+    }
+    foreach ($typen as $typ) {
+        if (isset(PREISRAHMEN_BILD_JE_RAUM[$typ])) {
+            return PREISRAHMEN_BILD_JE_RAUM[$typ];
+        }
+    }
+    return 'bad-hell';
+}
+
+function preisrahmen_anrede_of(array $s): string
+{
+    $a = $s['anrede'] ?? 'du';
+    return in_array($a, PREISRAHMEN_ANREDEN, true) ? $a : 'du';
+}
+
+function preisrahmen_bild_of(array $s): string
+{
+    $b = $s['bild'] ?? '';
+    if (is_string($b) && in_array($b, PREISRAHMEN_BILDER, true)) {
+        return $b;
+    }
+    return preisrahmen_default_bild(is_array($s['raeume'] ?? null) ? $s['raeume'] : []);
 }
 
 function preisrahmen_save(array $snapshot): bool
@@ -384,6 +442,7 @@ function preisrahmen_public_view(array $s, int $now): array
         'projekt' => (string) ($s['projekt'] ?? ''),
         'ansprechpartner' => (string) ($s['ansprechpartner'] ?? ''),
         'empfehlung' => (string) ($s['empfehlung'] ?? 'signature'),
+        'anrede' => preisrahmen_anrede_of($s),
         'erstellt' => (string) ($s['erstellt'] ?? ''),
         'gueltig_bis' => (string) ($s['gueltig_bis'] ?? ''),
         'abgelaufen' => $abgelaufen,
@@ -395,6 +454,7 @@ function preisrahmen_public_view(array $s, int $now): array
         fn(array $r): array => ['label' => PREISRAHMEN_ROOMS[$r['typ']] ?? '', 'm2' => $r['m2']],
         is_array($s['raeume'] ?? null) ? $s['raeume'] : []
     );
+    $view['bild'] = preisrahmen_bild_of($s);
     $view['flaeche_m2'] = $s['flaeche_m2'] ?? 0;
     $view['format'] = PREISRAHMEN_FORMATS[$s['format'] ?? ''] ?? '';
     $view['material'] = PREISRAHMEN_MATERIALS[$s['material'] ?? ''] ?? '';

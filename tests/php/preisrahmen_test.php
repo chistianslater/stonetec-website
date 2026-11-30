@@ -84,6 +84,28 @@ check($view['pakete']['signature']['von'] === 16000, 'Spanne öffentlich');
 check($view['format'] === 'Groß' && $view['material'] === 'Gehoben', 'Bezeichnungen statt Schlüssel');
 check($view['raeume'][0]['label'] === 'Badezimmer', 'Raumbezeichnung');
 check($view['extras'] === ['Gehrungskanten'], 'Extras als Text');
+check($view['anrede'] === 'du', 'ohne Angabe: Anrede du');
+check($view['bild'] === 'bad-hell', 'ohne Angabe: Bild nach Raumart (Bad)');
+
+// ─── Anrede und Bild ──────────────────────────────────────────
+[$ihr, $err] = preisrahmen_build_snapshot(array_merge($input, ['anrede' => 'ihr', 'bild' => 'pool']), $now);
+check($err === [] && $ihr['anrede'] === 'ihr' && $ihr['bild'] === 'pool', 'Anrede ihr und erlaubtes Bild übernommen');
+[, $err] = preisrahmen_build_snapshot(array_merge($input, ['anrede' => 'Sie']), $now);
+check(in_array('anrede', $err, true), 'unbekannte Anrede → Fehler');
+[, $err] = preisrahmen_build_snapshot(array_merge($input, ['bild' => '../../etc/passwd']), $now);
+check(in_array('bild', $err, true), 'Bild außerhalb der Liste → Fehler');
+[, $err] = preisrahmen_build_snapshot(array_merge($input, ['bild' => ['bad-hell']]), $now);
+check(in_array('bild', $err, true), 'Bild als Array → Fehler');
+[$terr, $err] = preisrahmen_build_snapshot(array_merge($input, ['raeume' => [['typ' => 'terrasse', 'm2' => 40]]]), $now);
+check($err === [] && $terr['bild'] === 'terrasse', 'Standardbild nach Raumart Terrasse');
+$altSnapshot = $gelesen;
+unset($altSnapshot['anrede'], $altSnapshot['bild']);
+$altView = preisrahmen_public_view($altSnapshot, $now + 86400);
+check($altView['anrede'] === 'du' && $altView['bild'] === 'bad-hell', 'alter Snapshot ohne Felder → du und Standardbild');
+$kaputt = array_merge($gelesen, ['anrede' => 'xx', 'bild' => 'javascript:']);
+$kaputtView = preisrahmen_public_view($kaputt, $now + 86400);
+check($kaputtView['anrede'] === 'du' && $kaputtView['bild'] === 'bad-hell', 'manipulierte Felder → sichere Werte');
+
 $json = json_encode($view);
 check(!str_contains($json, '"rate"') && !str_contains($json, '"hours"') && !str_contains($json, '"mid"'), 'keine internen Felder in der Ausgabe');
 

@@ -289,3 +289,5 @@ input[type="file"] {
 .pr-liste-text { min-width: 0; }
 .pr-liste-text small { display: block; color: var(--mid); font-size: 0.78rem; }
 .pr-liste-aktionen { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+
+.pr-bild-vorschau { display: block; width: 100%; max-width: 320px; height: auto; border-radius: 6px; margin: 4px 0 12px; }
