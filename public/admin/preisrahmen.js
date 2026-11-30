@@ -179,6 +179,8 @@ function freigabePayload() {
     name: $('f-name').value.trim(),
     projekt: $('f-projekt').value.trim(),
     empfehlung: $('f-empfehlung').value,
+    anrede: $('f-anrede').value === 'ihr' ? 'ihr' : 'du',
+    bild: $('f-bild').value,
     ansprechpartner: $('f-ansprech').value.trim(),
     gueltig_tage: Number.isFinite(tage) ? tage : 28,
     raeume: state.rooms
@@ -290,3 +292,13 @@ function syncControls() {
 }
 
 syncControls(); renderRooms(); renderResult(); renderKnobs(); renderListe()
+
+/* Bildvorschau bei der Freigabe */
+function zeigeBildVorschau() {
+  const key = $('f-bild').value
+  const img = $('f-bild-vorschau')
+  if (!key) { img.hidden = true; img.removeAttribute('src'); return }
+  img.src = `/images/preisrahmen/${key}.webp`
+  img.hidden = false
+}
+$('f-bild').addEventListener('change', zeigeBildVorschau)
