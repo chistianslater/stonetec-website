@@ -7,20 +7,31 @@ import { StepVorhaben, StepBereich, StepOrt, StepProjekt, StepTermin, StepKontak
 import { submitLead } from '../../lib/heroLeadClient.js'
 import { getGaClientId } from '../../lib/gaClient.js'
 import { trackEvent } from '../../lib/track.js'
+import { parseAnfragePrefill } from '../../lib/anfragePrefill.js'
 
 const INITIAL = {
   vorhaben: '', bereich: [], zipcode: '', city: '', message: '',
   weekdays: [], daytimes: [], firstName: '', lastName: '', email: '', phone: '',
   privacy: false, company: '', images: [],
+  // Nur gesetzt, wenn die Anfrage von einer Preisrahmen-Seite kommt.
+  anliegen: '', preisrahmen: '',
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export default function AnfrageWizard() {
+/**
+ * @param {{ prefill?: {anliegen: string, preisrahmen: string, message: string} | null }} props
+ *   prefill: Vorbelegung (z. B. von der Preisrahmen-Seite). Ohne Angabe wird die URL
+ *   (?anliegen=detailplanung&preisrahmen=<id>) ausgewertet.
+ */
+export default function AnfrageWizard({ prefill } = {}) {
   const reduce = useReducedMotion()
   const merkzettel = useMerkzettel()
   const [step, setStep] = useState(0)
-  const [data, setData] = useState(INITIAL)
+  const [data, setData] = useState(() => {
+    const vorbelegung = prefill ?? parseAnfragePrefill(typeof window === 'undefined' ? '' : window.location.search)
+    return vorbelegung ? { ...INITIAL, ...vorbelegung } : INITIAL
+  })
   const [status, setStatus] = useState('idle') // idle | sending | success | error
   const [errorMsg, setErrorMsg] = useState('')
 
@@ -95,6 +106,11 @@ export default function AnfrageWizard() {
 
   return (
     <div className="bg-dark-bg rounded-xl p-6 md:p-8 overflow-hidden" onKeyDown={handleKeyDown}>
+      {data.anliegen === 'detailplanung' && (
+        <p className="mb-5 rounded-lg border border-inv-light/15 bg-inv-light/5 px-4 py-3 font-dm text-[0.82rem] text-inv-mid">
+          Anfrage zur <span className="text-inv-light">Detailplanung (599 €)</span>{data.preisrahmen ? ' zu deinem Preisrahmen' : ''}. Die Gebühr wird bei Auftrag voll angerechnet.
+        </p>
+      )}
       <WizardProgress current={step} total={steps.length} />
 
       <AnimatePresence mode="wait">

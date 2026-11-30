@@ -64,7 +64,11 @@ $angemeldet = admin_is_logged_in();
 <?php else: ?>
   <header class="kopf">
     <h1>Lookbook verwalten</h1>
-    <a class="abmelden" href="index.php?logout=1">Abmelden</a>
+    <nav class="navi" aria-label="Admin">
+      <a href="index.php" aria-current="page">Lookbook</a>
+      <a href="preisrahmen.php">Preisrahmen</a>
+      <a class="abmelden" href="index.php?logout=1">Abmelden</a>
+    </nav>
   </header>
   <main class="inhalt">
     <?php if (isset($_GET['status'])): ?>

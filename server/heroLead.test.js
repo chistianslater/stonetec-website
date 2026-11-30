@@ -51,3 +51,17 @@ describe('buildHeroPayload', () => {
     expect(min.address.city).toBeUndefined()
   })
 })
+
+describe('Anfrage von einer Preisrahmen-Seite', () => {
+  it('setzt Anliegen und Link zum Preisrahmen an den Anfang des Kommentars', () => {
+    const p = buildHeroPayload({ ...valid, anliegen: 'detailplanung', preisrahmen: 'abcdef0123456789' })
+    expect(p.project_match.comment.split('\n')[0]).toBe(
+      'Anliegen: Detailplanung (599 €) · Preisrahmen: https://stonetec-bocholt.de/preisrahmen/abcdef0123456789',
+    )
+  })
+  it('ignoriert ungültige Preisrahmen-IDs und unbekannte Anliegen', () => {
+    const p = buildHeroPayload({ ...valid, anliegen: 'irgendwas', preisrahmen: '../x' })
+    expect(p.project_match.comment).not.toContain('Preisrahmen')
+    expect(p.project_match.comment).not.toContain('Anliegen')
+  })
+})

@@ -83,6 +83,14 @@ export default function Datenschutz() {
               Zweckerreichung nicht mehr erforderlich sind und keine gesetzlichen
               Aufbewahrungsfristen entgegenstehen.
             </p>
+            <p>
+              Erhalten Sie von uns einen persönlichen Preisrahmen, speichern wir dafür Ihren Namen,
+              eine kurze Projektbeschreibung, die Angaben zu Räumen und Flächen sowie die errechneten
+              Preisspannen auf unserem Webserver. Diese Daten dienen der Anbahnung Ihres Auftrags
+              (Art. 6 Abs. 1 lit. b DSGVO). Abrufbar sind sie nur über den persönlichen Link, den wir
+              Ihnen senden. Suchmaschinen erfassen diese Seiten nicht. Spätestens 180 Tage nach der
+              Erstellung löschen wir die Daten automatisch.
+            </p>
           </Section>
 
           <Section title="6. Google Fonts">
