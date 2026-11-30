@@ -21,8 +21,23 @@ export function validateLead(data) {
   return { valid: Object.keys(errors).length === 0, errors }
 }
 
+const PREISRAHMEN_ID_RE = /^[a-f0-9]{16}$/
+const SITE_URL = 'https://stonetec-bocholt.de'
+
+// Gleiche Zeile wie preisrahmen_lead_line() in public/api/preisrahmen_store.php.
+function preisrahmenLine(data) {
+  const teile = []
+  if (data.anliegen === 'detailplanung') teile.push('Anliegen: Detailplanung (599 €)')
+  if (typeof data.preisrahmen === 'string' && PREISRAHMEN_ID_RE.test(data.preisrahmen)) {
+    teile.push(`Preisrahmen: ${SITE_URL}/preisrahmen/${data.preisrahmen}`)
+  }
+  return teile.join(' · ')
+}
+
 function buildComment(data) {
   const lines = []
+  const preisrahmen = preisrahmenLine(data)
+  if (preisrahmen) lines.push(preisrahmen)
   const vorhaben = VORHABEN_LABELS[data.vorhaben] || data.vorhaben || '—'
   const bereichList = Array.isArray(data.bereich) ? data.bereich : (data.bereich ? [data.bereich] : [])
   const bereich = bereichList.map((b) => BEREICH_LABELS[b] || b).join(', ') || '—'

@@ -7,6 +7,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 require __DIR__ . '/lookbook_store.php';
 require __DIR__ . '/lead_journal.php';
+require __DIR__ . '/preisrahmen_store.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -97,6 +98,11 @@ if ($days || $zeit) {
 }
 $message = trim($data['message'] ?? '');
 if ($message !== '') $lines[] = 'Nachricht: "' . $message . '"';
+
+// Anfrage von einer Preisrahmen-Seite: Anliegen und Link ganz nach oben, damit im
+// Hero-Logbuch sofort sichtbar ist, worauf sich der Kunde bezieht.
+$preisrahmenZeile = preisrahmen_lead_line($data, (string) (getenv('SITE_URL') ?: ($cfg['SITE_URL'] ?? 'https://stonetec-bocholt.de')));
+if ($preisrahmenZeile !== '') array_unshift($lines, $preisrahmenZeile);
 
 // Merkzettel: die vom Besucher gemerkten Lookbook-Bilder als klickbare Links.
 // Bewusst Links statt Dateianhänge — das images-Format der Hero-API ist nicht

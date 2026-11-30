@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
-export default function SEO({ title, description, keywords, image, canonical, jsonLd }) {
+export default function SEO({ title, description, keywords, image, canonical, jsonLd, noindex = false }) {
   const location = useLocation()
   const baseUrl = 'https://stonetec-bocholt.de'
   const fullTitle = title ? `${title} | stonetec Bocholt` : 'stonetec — Räume, die man spürt. | Premium Fliesenverlegung Bocholt'
@@ -34,6 +34,18 @@ export default function SEO({ title, description, keywords, image, canonical, js
     const linkCanonical = document.querySelector('link[rel="canonical"]')
     if (linkCanonical) linkCanonical.setAttribute('href', fullCanonical)
   }, [fullTitle, fullDescription, fullKeywords, fullImage, fullCanonical])
+
+  // Persönliche Seiten (z. B. /preisrahmen/<id>) dürfen nicht in den Suchindex.
+  // Das Robots-Tag wird nur für die Dauer der Seite gesetzt und danach entfernt.
+  useEffect(() => {
+    if (!noindex) return undefined
+    const el = document.createElement('meta')
+    el.name = 'robots'
+    el.content = 'noindex, nofollow'
+    el.id = 'seo-noindex'
+    document.head.appendChild(el)
+    return () => el.remove()
+  }, [noindex])
 
   // Strukturierte Daten (z. B. FAQPage) als eigenes JSON-LD-Script pflegen —
   // pro Seite maximal eins; beim Routenwechsel ohne jsonLd wird es entfernt.

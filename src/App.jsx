@@ -10,6 +10,7 @@ import Kontakt from './pages/Kontakt.jsx'
 import Magazin from './pages/Magazin.jsx'
 import MagazinPost from './pages/MagazinPost.jsx'
 import LandingPage from './pages/LandingPage.jsx'
+import Preisrahmen from './pages/Preisrahmen.jsx'
 import Impressum from './pages/Impressum.jsx'
 import Datenschutz from './pages/Datenschutz.jsx'
 
@@ -29,6 +30,8 @@ export default function App() {
           <Route path="magazin/:id" element={<MagazinPost />} />
           <Route path="impressum" element={<Impressum />} />
           <Route path="datenschutz" element={<Datenschutz />} />
+          {/* Persönliche Preisrahmen-Seiten — vor dem Landingpage-Catch-all. */}
+          <Route path="preisrahmen/:id" element={<Preisrahmen />} />
           <Route path=":slug" element={<LandingPage />} />
         </Route>
       </Routes>
