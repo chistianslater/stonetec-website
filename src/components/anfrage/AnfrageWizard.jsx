@@ -108,7 +108,7 @@ export default function AnfrageWizard({ prefill } = {}) {
     <div className="bg-dark-bg rounded-xl p-6 md:p-8 overflow-hidden" onKeyDown={handleKeyDown}>
       {data.anliegen === 'detailplanung' && (
         <p className="mb-5 rounded-lg border border-inv-light/15 bg-inv-light/5 px-4 py-3 font-dm text-[0.82rem] text-inv-mid">
-          Anfrage zur <span className="text-inv-light">Detailplanung (599 €)</span>{data.preisrahmen ? ' zu deinem Preisrahmen' : ''}. Die Gebühr wird bei Auftrag voll angerechnet.
+          Anfrage zur <span className="text-inv-light">Detailplanung (599 €)</span>{data.preisrahmen ? ' zum Preisrahmen' : ''}. Die Gebühr wird bei Auftrag voll angerechnet.
         </p>
       )}
       <WizardProgress current={step} total={steps.length} />

@@ -240,7 +240,9 @@ function Header() {
     '/3d-badplanung-bocholt'
   ]
   const isLandingPage = landingPageSlugs.includes(location.pathname)
-  const isTransparentPage = isHome || isLandingPage
+  // Preisrahmen-Seiten beginnen mit dunklem Hero bzw. dunklem Zustand
+  const isPreisrahmen = location.pathname.startsWith('/preisrahmen/')
+  const isTransparentPage = isHome || isLandingPage || isPreisrahmen
 
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)

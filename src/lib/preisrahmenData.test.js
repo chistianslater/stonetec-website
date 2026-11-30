@@ -40,3 +40,28 @@ describe('Formatierung', () => {
     expect(formatDatum('kaputt')).toBe('')
   })
 })
+
+describe('Unterschiede und Maßstab', () => {
+  it('rechnet Aufpreis und Ersparnis als positive Spannen', async () => {
+    const { deltaSpanne } = await import('./preisrahmenData.js')
+    const sig = { von: 23000, bis: 31000 }
+    expect(deltaSpanne(sig, { von: 29000, bis: 40000 })).toEqual({ von: 6000, bis: 9000, richtung: 'mehr' })
+    expect(deltaSpanne(sig, { von: 17000, bis: 27000 })).toEqual({ von: 4000, bis: 6000, richtung: 'weniger' })
+  })
+
+  it('baut eine runde Achse um alle Spannen', async () => {
+    const { massstab } = await import('./preisrahmenData.js')
+    const a = massstab([{ von: 17000, bis: 27000 }, { von: 23000, bis: 31000 }, { von: 29000, bis: 40000 }])
+    expect(a.von).toBeLessThanOrEqual(17000)
+    expect(a.bis).toBeGreaterThanOrEqual(40000)
+    expect(a.striche.length).toBeGreaterThanOrEqual(4)
+    expect(a.striche.length).toBeLessThanOrEqual(8)
+  })
+
+  it('Demo in beiden Anreden', async () => {
+    const { demoPreisrahmen } = await import('./preisrahmenData.js')
+    expect(demoPreisrahmen('ihr').anrede).toBe('ihr')
+    expect(demoPreisrahmen('ihr').kunde).toBe('Linda und Max')
+    expect(demoPreisrahmen(null).anrede).toBe('du')
+  })
+})

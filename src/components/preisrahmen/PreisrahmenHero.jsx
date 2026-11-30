@@ -1,63 +1,78 @@
-import { Eyebrow } from './ui.jsx'
-import { PAKETE } from './paketInhalte.js'
-import { formatSpanne, formatDatum } from '../../lib/preisrahmenData.js'
+import { Eyebrow, Spanne, FestpreisKnopf, TELEFON_ANZEIGE, TELEFON_LINK } from './ui.jsx'
+import { BELEGE, KNOPF, SATZ_AM_KNOPF } from './texte.js'
+import { heroBild } from './bilder.js'
 
-/** Kopf: persönliche Ansprache und die Spanne des empfohlenen Pakets. */
-export default function PreisrahmenHero({ data, onCta }) {
-  const paket = PAKETE.find((p) => p.key === data.empfehlung) ?? PAKETE[1]
-  const spanne = data.pakete?.[paket.key]
+const PAKET_NAMEN = { pur: 'PUR', signature: 'SIGNATURE', masterpiece: 'MASTERPIECE' }
+
+/** Auftakt: Name, Spanne der Empfehlung, Knopf mit Satz, Belege, echtes Projektfoto. */
+export default function PreisrahmenHero({ data, t, onCta }) {
+  const empf = data.empfehlung in PAKET_NAMEN ? data.empfehlung : 'signature'
+  const spanne = data.pakete?.[empf]
+  const bild = heroBild(data.bild)
+  const m2 = String(data.flaeche_m2 ?? '').replace('.', ',')
+
   return (
-    <section className="relative overflow-hidden bg-black pt-44 pb-16 md:pt-48 md:pb-24">
+    <section className="relative overflow-hidden bg-dark-bg pt-32 pb-12 md:pt-44 md:pb-20">
       <div className="absolute inset-0 z-0">
         <img
-          src="/images/lp/3d-badplanung-hero-1920.webp"
-          alt=""
-          width={1920}
-          height={1314}
+          src={bild.src}
+          alt={bild.alt}
+          width={bild.width}
+          height={bild.height}
           fetchPriority="high"
+          loading="eager"
           decoding="async"
-          className="h-full w-full object-cover opacity-40"
+          className="h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#060606] via-[#06060699] to-[#06060640]" />
+        {/* Schleier nur hinter dem Text: auf dem Handy von oben nach unten, ab md von links */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#060606]/75 via-[#060606]/80 to-[#060606]/95 md:bg-gradient-to-r md:from-[#060606]/90 md:via-[#060606]/65 md:to-[#060606]/5" />
       </div>
 
       <div className="relative z-10 px-6 md:px-12 lg:px-20">
         <div className="mx-auto max-w-7xl">
-          <Eyebrow dark>Dein persönlicher Preisrahmen{data.projekt ? ` · ${data.projekt}` : ''}</Eyebrow>
-          <h1 className="mb-8 max-w-4xl font-sora text-[clamp(2.1rem,5vw,4.25rem)] font-extralight leading-[1.1] tracking-[-0.03em] text-inv-light text-balance">
-            Hallo {data.kunde}, dein Preisrahmen ist da.
+          <Eyebrow dark>{t.hero.eyebrow(data.projekt)}</Eyebrow>
+          <h1 className="max-w-6xl font-sora font-extralight tracking-[-0.03em] text-inv-light">
+            <span className="block max-w-4xl text-[clamp(1.7rem,3.6vw,2.9rem)] leading-[1.15] text-balance">
+              {t.hero.titel(data.kunde)}
+            </span>
+            {spanne && (
+              <span className="mt-2 block text-[clamp(2.5rem,7vw,5.6rem)] leading-[1.02] tabular-nums">
+                <Spanne von={spanne.von} bis={spanne.bis} suffix="." />
+              </span>
+            )}
           </h1>
 
-          {spanne && (
-            <div className="max-w-2xl border-l-2 border-warm-stein bg-black/40 px-5 py-5 backdrop-blur-sm md:px-7 md:py-6">
-              <p className="mb-2 font-dm text-[0.68rem] font-medium uppercase tracking-[3px] text-warm-stein">
-                Unsere Empfehlung: {paket.name}
-              </p>
-              <p className="font-sora text-[clamp(2rem,4.4vw,3.4rem)] font-light leading-none tracking-[-0.02em] text-inv-light tabular-nums">
-                {formatSpanne(spanne)}
-              </p>
-              <p className="mt-3 font-dm text-[0.9rem] text-inv-muted">
-                Unverbindlich, inkl. MwSt. · für ca. {String(data.flaeche_m2).replace('.', ',')} m² Fliesenfläche
-                {data.gueltig_bis ? ` · gültig bis ${formatDatum(data.gueltig_bis)}` : ''}
-              </p>
-            </div>
-          )}
+          <p className="mt-6 max-w-2xl font-dm text-[1rem] leading-relaxed text-inv-mid md:text-[1.05rem]">
+            {t.hero.unterzeile({ projekt: data.projekt, m2, paket: PAKET_NAMEN[empf] })}
+          </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-5">
-            <a
-              href="#detailplanung"
-              onClick={() => onCta('hero')}
-              className="bg-warm-bg px-8 py-4 font-dm text-[0.82rem] font-semibold uppercase tracking-wider text-warm-text transition-colors duration-300 hover:bg-white"
-            >
-              Festpreis anfragen
-            </a>
-            <a
-              href="#pakete"
-              className="border border-inv-muted/40 px-8 py-4 font-dm text-[0.82rem] font-semibold uppercase tracking-wider text-inv-light transition-colors duration-300 hover:border-inv-light"
-            >
-              Pakete vergleichen
-            </a>
+          <div className="mt-8">
+            <FestpreisKnopf onClick={() => onCta('hero')}>{KNOPF}</FestpreisKnopf>
+            <p className="mt-3 font-dm text-[0.85rem] text-inv-muted">{SATZ_AM_KNOPF}</p>
+            <p className="mt-2 font-dm text-[0.9rem] text-inv-muted">
+              {t.hero.zweiterWeg} {data.ansprechpartner}{' '}
+              <a
+                href={TELEFON_LINK}
+                onClick={() => onCta('telefon_hero')}
+                className="whitespace-nowrap font-medium text-inv-light underline-offset-4 hover:underline"
+              >
+                {TELEFON_ANZEIGE}
+              </a>
+            </p>
           </div>
+
+          <ul className="mt-8 flex flex-wrap gap-x-7 gap-y-2 font-dm text-[0.85rem] text-inv-mid">
+            {BELEGE.map((b) => (
+              <li key={b} className="flex items-center gap-2.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-warm-stein" aria-hidden="true" />
+                {b}
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-10 md:text-right">
+            <span className="inline-block rounded bg-[#060606]/70 px-2 py-1 font-dm text-[0.75rem] text-inv-mid">{bild.unterzeile}</span>
+          </p>
         </div>
       </div>
     </section>
