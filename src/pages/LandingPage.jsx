@@ -73,7 +73,9 @@ const landingPages = {
     description: 'Plane deine Badsanierung in Bocholt mit stonetec. Von der 3D-Planung bis zur meisterhaften Verlegung — wir schaffen dein Traumbad.',
     heroTitle: 'Badsanierung vom Meisterbetrieb. Ehrlich & meisterhaft.',
     heroSubtitle: 'Vom ersten Entwurf bis zur letzten Fuge — von Bocholt über den Niederrhein bis Düsseldorf. Wir koordinieren dein Projekt und garantieren ein Ergebnis auf Meister-Niveau.',
-    heroImage: '/images/website-extract/Harmonie-im-Bad-1.jpg',
+    // Ads-Maßnahme 2026-11-6: 2,6-MB-JPG → WebP (~0,2 MB), 90 % des Ads-Spends mobil.
+    heroImage: '/images/lp/badsanierung-hero-1707.webp',
+    heroImageSize: { width: 1707, height: 2560 },
     contentImage: '/images/projekte/Van_Gessel/stonetec-projekt-van_gessel-1.jpg',
     content: (
       <>
