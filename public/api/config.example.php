@@ -23,4 +23,11 @@ return [
     'LEAD_FALLBACK_EMAIL' => 'anfragen@beispiel.de',
 
     'ADMIN_PW_HASH' => 'hier-den-bcrypt-hash-eintragen',
+
+    // Digitale Angebotsseiten (/admin/angebote.php).
+    // Schlüssel für das automatische Auslesen der Angebots-PDFs (console.anthropic.com).
+    // Ohne Schlüssel lässt sich jedes Angebot von Hand ausfüllen.
+    'ANTHROPIC_API_KEY' => 'hier-den-anthropic-api-key-eintragen',
+    // Empfänger der Paketwahl von der Angebotsseite (sonst LEAD_FALLBACK_EMAIL).
+    'ANGEBOT_EMAIL' => 'angebote@beispiel.de',
 ];

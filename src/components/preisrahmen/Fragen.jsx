@@ -2,14 +2,14 @@ import { useState } from 'react'
 import { SectionTitle } from './ui.jsx'
 
 /** Teilen: natives Teilen-Menü, sonst Link in die Zwischenablage. */
-function TeilenKnopf({ label, kopiertLabel, onShare }) {
+function TeilenKnopf({ label, kopiertLabel, onShare, titel }) {
   const [kopiert, setKopiert] = useState(false)
   const teilen = async () => {
     const url = window.location.href.split('#')[0]
     onShare?.()
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Preisrahmen von StoneTec', url })
+        await navigator.share({ title: titel, url })
         return
       } catch (e) {
         if (e?.name === 'AbortError') return
@@ -35,7 +35,7 @@ function TeilenKnopf({ label, kopiertLabel, onShare }) {
 }
 
 /** Kurze Antworten auf die Fragen vor der Entscheidung, mit Teilen-Knopf. */
-export default function Fragen({ t, onShare }) {
+export default function Fragen({ t, onShare, teilenTitel = 'Preisrahmen von StoneTec' }) {
   const f = t.fragen
   return (
     <section className="bg-warm-bg-deep/50 px-6 py-20 md:px-12 md:py-24 lg:px-20">
@@ -51,7 +51,7 @@ export default function Fragen({ t, onShare }) {
                 </svg>
               </summary>
               <p className="max-w-3xl pt-4 font-dm text-[0.95rem] leading-relaxed text-warm-mittel">{item.antwort}</p>
-              {item.teilen && <TeilenKnopf label={f.teilen} kopiertLabel={f.kopiert} onShare={onShare} />}
+              {item.teilen && <TeilenKnopf label={f.teilen} kopiertLabel={f.kopiert} onShare={onShare} titel={teilenTitel} />}
             </details>
           ))}
         </div>
