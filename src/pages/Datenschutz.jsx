@@ -91,6 +91,18 @@ export default function Datenschutz() {
               Ihnen senden. Suchmaschinen erfassen diese Seiten nicht. Spätestens 180 Tage nach der
               Erstellung löschen wir die Daten automatisch.
             </p>
+            <p>
+              Erhalten Sie von uns ein Angebot mit persönlicher Angebotsseite, speichern wir dafür
+              Ihren Vornamen, die Angebotsnummer, eine kurze Projektbeschreibung, die Paketinhalte
+              mit Preisen und gegebenenfalls Visualisierungen auf unserem Webserver (Art. 6 Abs. 1
+              lit. b DSGVO). Um die Angaben aus dem Angebotsdokument zu übertragen, können wir dieses
+              mit einem KI-Dienst der Anthropic PBC (USA) auslesen lassen; Anthropic verarbeitet die
+              Daten in unserem Auftrag (Art. 28 DSGVO), die Übermittlung in die USA stützt sich auf
+              EU-Standardvertragsklauseln. Wählen Sie auf der Seite ein Paket, speichern wir Ihre
+              Auswahl, Ihre Nachricht und gegebenenfalls Ihre Telefonnummer und leiten sie per E-Mail
+              an uns weiter. Abrufbar ist die Seite nur über den persönlichen Link. Spätestens 180
+              Tage nach der Erstellung löschen wir die Daten auf dem Webserver automatisch.
+            </p>
           </Section>
 
           <Section title="6. Google Fonts">

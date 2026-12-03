@@ -37,3 +37,6 @@ api/config.php
 
 # Lokale Preisrahmen-Ablage bei Tests mit `php -S` (auf dem Server ausserhalb public_html)
 /preisrahmen
+
+# Lokale Angebotsseiten-Ablage bei Tests mit `php -S` (enthält Kundendaten, nie ins Repo)
+/angebote-uploads

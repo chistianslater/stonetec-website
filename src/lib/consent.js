@@ -34,6 +34,31 @@ const GRANTED = {
   analytics_storage: 'granted',
 }
 
+const ANGEBOT_LINK = /(\/angebot\/)[a-f0-9]{32}/i
+
+/**
+ * Der Link einer Angebotsseite ist ihr einziger Schutz — er darf nicht in der
+ * Statistik landen. Für alle anderen Seiten bleibt die Adresse unangetastet.
+ */
+export function seitenAdresse(href) {
+  const bereinigt = String(href).replace(ANGEBOT_LINK, '$1persoenlich')
+  return bereinigt === href ? {} : { page_location: bereinigt }
+}
+
+/** Ist das der persönliche Link einer Angebotsseite? */
+export const istAngebotsAdresse = (href) => ANGEBOT_LINK.test(String(href))
+
+/**
+ * Wohin muss ein Klick auf der Angebotsseite als echter Seitenwechsel gehen?
+ * Bei einem Wechsel innerhalb der App meldet Analytics den Angebots-Link als
+ * Herkunft. Gibt die Ziel-URL zurück oder null, wenn nichts zu tun ist.
+ */
+export function zielAusserhalb(href, aktuell) {
+  const ziel = new URL(href, aktuell)
+  const hier = new URL(aktuell)
+  return ziel.origin === hier.origin && ziel.pathname !== hier.pathname ? ziel.href : null
+}
+
 let initialized = false
 
 // Lädt den Google-Tag EINMAL im Consent-Mode-Default "denied".
@@ -66,7 +91,7 @@ export function initConsentMode() {
     s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`
     document.head.appendChild(s)
     window.gtag('js', new Date())
-    window.gtag('config', GA_ID, { anonymize_ip: true })
+    window.gtag('config', GA_ID, { anonymize_ip: true, ...seitenAdresse(window.location.href) })
   }
 
   // 3) Bereits gespeicherte Zustimmung sofort anwenden.
@@ -89,6 +114,8 @@ let clarityLoaded = false
 // Microsoft Clarity kennt kein Consent-Mode → nur nach expliziter Zustimmung.
 function loadClarity() {
   if (clarityLoaded || !CLARITY_ID || typeof document === 'undefined') return
+  // Aufzeichnungen speichern die Adresse mit; auf Angebotsseiten bleibt Clarity aus.
+  if (istAngebotsAdresse(window.location.href)) return
   clarityLoaded = true
   const c = document.createElement('script')
   c.type = 'text/javascript'

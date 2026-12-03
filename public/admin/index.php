@@ -67,6 +67,7 @@ $angemeldet = admin_is_logged_in();
     <nav class="navi" aria-label="Admin">
       <a href="index.php" aria-current="page">Lookbook</a>
       <a href="preisrahmen.php">Preisrahmen</a>
+      <a href="angebote.php">Angebote</a>
       <a class="abmelden" href="index.php?logout=1">Abmelden</a>
     </nav>
   </header>
